@@ -4,7 +4,7 @@
 ```bash
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts \
-  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.1/manifests/install.yaml
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
 kubectl port-forward svc/argocd-server -n argocd 8080:443
 argocd admin initial-password -n argocd
 argocd login localhost:8080 --username admin --insecure

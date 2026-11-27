@@ -22,10 +22,10 @@
    OK    git: git version 2.43.0
    OK    kind: kind v0.33.0 go1.26.7 linux/amd64
    OK    kubectl: Client Version: v1.36.4
-   OK    argocd: argocd: v3.6.1+<COMMIT>
+   OK    argocd: argocd: v3.6.3+<COMMIT>
    OK    helm: v4.3.1+<COMMIT>
    OK    kind version v0.33.0
-   OK    argocd CLI v3.6.1
+   OK    argocd CLI v3.6.3
    OK    Network: https://raw.githubusercontent.com (HTTP 301)
    OK    Network: https://gitlab.com (HTTP 301)
    OK    Network: https://quay.io/v2/ (HTTP 401)

@@ -1,7 +1,7 @@
 # Module 02 — Exercices
 
 ## Lab 02.1 ⭐ — Créer le cluster et installer ArgoCD (guidé)
-**Durée** : 25 min · **Objectif** : disposer d'ArgoCD v3.6.1 opérationnel sur un cluster local
+**Durée** : 25 min · **Objectif** : disposer d'ArgoCD v3.6.3 opérationnel sur un cluster local
 **Contexte** : *Hexa Mobilité* installe sa plateforme GitOps sur un cluster de test avant la production.
 **Prérequis** : Lab 00.1 réussi (`preflight.sh` sans KO), dépôt de la formation cloné
 
@@ -31,12 +31,12 @@
    ```bash
    ./scripts/setup/pull-images.sh
    ```
-   Résultat attendu : lignes `loaded quay.io/argoproj/argocd:v3.6.1` (et autres images), puis `done`.
-4. Créer le namespace et installer ArgoCD v3.6.1.
+   Résultat attendu : lignes `loaded quay.io/argoproj/argocd:v3.6.3` (et autres images), puis `done`.
+4. Créer le namespace et installer ArgoCD v3.6.3.
    ```bash
    kubectl create namespace argocd
    kubectl apply -n argocd --server-side --force-conflicts \
-     -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.1/manifests/install.yaml
+     -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
    ```
    Résultat attendu : une ligne `serverside-applied` par objet, dont :
    ```
@@ -58,12 +58,12 @@
    ```
    Résultat attendu :
    ```
-   quay.io/argoproj/argocd:v3.6.1
+   quay.io/argoproj/argocd:v3.6.3
    ```
 
 ### Critères de réussite
 - [ ] `kubectl get pods -n argocd` : 7 pods `Running`, colonne `READY` à `1/1`
-- [ ] Image `quay.io/argoproj/argocd:v3.6.1`
+- [ ] Image `quay.io/argoproj/argocd:v3.6.3`
 - [ ] `kubectl get crd | grep argoproj` : 3 CRD (`applications`, `applicationsets`, `appprojects`)
 
 ---
@@ -186,21 +186,24 @@ Variables : `<ADMIN_PASSWORD>` = nouveau mot de passe `admin` choisi (8 caractè
 ---
 
 ## Défi 02.4 ⭐⭐⭐ — Installation reproductible avec Kustomize (autonome)
-**Durée** : 15 min · **Objectif** : décrire l'installation d'ArgoCD de façon déclarative, versionnée et personnalisée
+**Durée** : 25 min (dont ≈ 10 min d'attente des pods) · **Objectif** : décrire l'installation d'ArgoCD de façon déclarative, versionnée et personnalisée, puis la monter de version
 **Contexte** : l'équipe ops d'*Hexa Mobilité* refuse les modifications manuelles (`kubectl patch`) : toute personnalisation d'ArgoCD doit être décrite dans des fichiers.
 
 **Énoncé** :
+- Repartir d'un cluster neuf : `kind delete cluster --name argocd-formation`, puis recréer le cluster et le namespace `argocd` comme au Lab 02.1 (sans installer ArgoCD).
 - Créer un dossier `argocd-install/` contenant un `kustomization.yaml` qui :
-  - référence le manifeste officiel `install.yaml` de la version v3.6.1 (URL distante) ;
+  - référence le manifeste officiel `install.yaml` de la version **v3.6.2** (URL distante) ;
   - place toutes les ressources dans le namespace `argocd` ;
   - applique un patch qui reproduit l'exposition NodePort 30443 de l'exercice 02.3.
-- Vérifier le rendu sans l'appliquer, puis l'appliquer sur le cluster.
-- Expliquer pourquoi cette approche facilite la montée de version vers v3.6.2.
+- Vérifier le rendu sans l'appliquer, puis l'appliquer ; contrôler la version du serveur (`argocd version`).
+- Monter en **v3.6.3** en modifiant le seul `kustomization.yaml` : prévisualiser l'écart (`kubectl diff -k`), appliquer, contrôler la version et le NodePort.
+- Rétablir l'état final du M02 (mot de passe `admin`) :
+  `ARGOCD_ADMIN_PASSWORD='<ADMIN_PASSWORD>' scripts/m02/catch-up/m02-final-state.sh`.
 
 **Critères de réussite** :
-- [ ] `kubectl kustomize argocd-install/` produit un Service `argocd-server` de type `NodePort`
-- [ ] Application réussie avec `kubectl apply -k argocd-install/ --server-side --force-conflicts`
-- [ ] Montée de version expliquée (une seule ligne modifiée : l'URL de version)
+- [ ] `kubectl kustomize argocd-install/` produit un Service `argocd-server` de type `NodePort`, `nodePort: 30443`
+- [ ] Après la première application, `argocd version` affiche `argocd-server: v3.6.2`
+- [ ] Montée de version = une seule ligne modifiée (l'URL de version) ; ensuite `argocd-server: v3.6.3` et `curl -sk https://localhost:8443/healthz` affiche `ok`
 
 ---
 

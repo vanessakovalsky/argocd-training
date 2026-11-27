@@ -7,7 +7,7 @@ kind create cluster --config scripts/setup/kind-config.yaml
 kubectl get nodes
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts \
-  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.1/manifests/install.yaml
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
 kubectl wait --for=condition=Available deployment --all -n argocd --timeout=600s
 kubectl rollout status statefulset/argocd-application-controller -n argocd
 kubectl get pods -n argocd
@@ -119,13 +119,19 @@ Arrêt du port-forward : `Ctrl+C` dans son terminal. État final du module : `sc
 
 ## Défi 02.4 ⭐⭐⭐ — Installation reproductible avec Kustomize
 ### Solution
+Cluster neuf :
+```bash
+kind delete cluster --name argocd-formation
+kind create cluster --config scripts/setup/kind-config.yaml
+kubectl create namespace argocd
+```
 `argocd-install/kustomization.yaml` :
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: argocd
 resources:
-  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.1/manifests/install.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.2/manifests/install.yaml
 patches:
   - path: argocd-server-nodeport.yaml
 ```
@@ -140,33 +146,66 @@ spec:
   ports:
     - name: https
       port: 443
+      protocol: TCP
       targetPort: 8080
       nodePort: 30443
 ```
+Rendu, puis installation v3.6.2 :
 ```bash
-kubectl kustomize argocd-install/ | grep -B2 -A14 'name: argocd-server$' | grep -E 'type:|nodePort'
+kubectl kustomize argocd-install/ | grep -A20 'name: argocd-server$' | grep -E 'type:|nodePort'
 kubectl apply -k argocd-install/ --server-side --force-conflicts
+kubectl wait --for=condition=Available deployment --all -n argocd --timeout=600s
+argocd login localhost:8443 --username admin --insecure \
+  --password "$(argocd admin initial-password -n argocd | head -1)"
+argocd version | grep argocd-server
 ```
-Sortie attendue (extrait) :
+Sortie attendue (extraits) :
 ```
+    nodePort: 30443
   type: NodePort
 service/argocd-server serverside-applied
+argocd-server: v3.6.2
 ```
+Montée en v3.6.3 (une ligne) :
+```bash
+sed -i 's#/v3.6.2/#/v3.6.3/#' argocd-install/kustomization.yaml
+kubectl diff -k argocd-install/ --server-side --force-conflicts | grep -E '^[-+] +image:' | sort | uniq -c
+kubectl apply -k argocd-install/ --server-side --force-conflicts
+kubectl rollout status deployment/argocd-server -n argocd
+kubectl rollout status statefulset/argocd-application-controller -n argocd
+argocd version | grep argocd-server
+kubectl get svc argocd-server -n argocd
+```
+Sortie attendue (extraits) :
+```
+      8 -        image: quay.io/argoproj/argocd:v3.6.2
+      8 +        image: quay.io/argoproj/argocd:v3.6.3
+argocd-server: v3.6.3
+NAME            TYPE       CLUSTER-IP   EXTERNAL-IP   PORT(S)                      AGE
+argocd-server   NodePort   10.96.96.0   <none>        80:31881/TCP,443:30443/TCP   7m17s
+```
+Retour à l'état final du M02 :
+```bash
+ARGOCD_ADMIN_PASSWORD='<ADMIN_PASSWORD>' scripts/m02/catch-up/m02-final-state.sh
+```
+Testé le 27/11/2026 (kind v0.33.0, kubectl v1.36.6 / Kustomize v5.8.1) : ≈ 4 min pour l'installation, ≈ 3 min pour la montée.
 
 ### Pourquoi
-- Patch stratégique (*strategic merge*) : fusion des ports par numéro de port, le port 80 du manifeste est conservé (NodePort attribué automatiquement).
-- Montée de version : seule l'URL `v3.6.1` → `v3.6.2` change ; les personnalisations restent séparées et relues en merge request.
+- Patch stratégique (*strategic merge*) : fusion des ports par la paire (`port`, `protocol`) ; le port 80 du manifeste est conservé (NodePort attribué automatiquement). Sans `protocol: TCP` dans le patch, le `nodePort` disparaît du rendu (mesuré avec Kustomize v5.8.1).
+- Montée de version : seule l'URL change (`v3.6.2` → `v3.6.3`) ; `kubectl diff -k` montre l'écart avant application (les 8 images `quay.io/argoproj/argocd`) ; les personnalisations restent séparées et relues en merge request.
+- Le secret `argocd-initial-admin-secret` survit à la montée : le mot de passe initial reste valable jusqu'au script de rattrapage.
 - Base du *self-managed* (M12) : ce dossier, poussé dans Git, peut être déployé par ArgoCD lui-même.
 
 ### Erreurs fréquentes
 | Symptôme | Cause | Déblocage |
 |---|---|---|
 | `accumulating resources` suivi d'une erreur HTTP 404 | Faute dans l'URL ou le tag | Copier l'URL du Lab 02.1 |
+| Port 443 exposé sur un NodePort aléatoire (pas 30443), `argocd login localhost:8443` en échec (`gRPC connection not ready`) | `protocol: TCP` absent du patch : entrée non fusionnée | Ajouter `protocol: TCP` ; vérifier `nodePort: 30443` dans le rendu |
 | Les deux ports remplacés par le seul port 443 | Patch JSON 6902 au lieu d'un patch stratégique | Patch stratégique (fichier YAML partiel, sans `op:`) |
 | Erreur de taille d'annotation | `kubectl apply -k` sans `--server-side` | Ajouter `--server-side --force-conflicts` |
 
 ### Variantes acceptables
-- Chart Helm `argo/argo-cd` (version 10.15.0, appVersion v3.6.1) avec `server.service.type: NodePort` (`server.service.nodePortHttps` vaut 30443 par défaut).
+- Chart Helm `argo/argo-cd` (version 10.20.0, appVersion v3.6.3) avec `server.service.type: NodePort` (`server.service.nodePortHttps` vaut 30443 par défaut).
 - Ressource distante remplacée par une copie locale de `install.yaml` (fonctionne hors ligne, mise à jour moins simple).
 
 ## Bonus

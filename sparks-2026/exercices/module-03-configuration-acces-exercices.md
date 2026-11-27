@@ -251,7 +251,7 @@ Puis tenter de supprimer `test-ok`. Terminer en supprimant `test-ok` depuis le c
 ---
 
 ## Défi 03.8 ⭐⭐⭐ — Synchroniser sous un compte de service limité (autonome)
-**Durée** : 25 min · **Objectif** : remplacer les droits `cluster-admin` du contrôleur par un compte de service par destination (impersonation, ArgoCD 2.13+)
+**Durée** : 25 min · **Objectif** : remplacer les droits `cluster-admin` du contrôleur par un compte de service par destination (impersonation : alpha en 2.13, bêta depuis 3.5)
 **Contexte** : l'audit de sécurité relève que le contrôleur applique tout manifeste avec des droits `cluster-admin`. Pour `flotte-dev`, seuls les Deployments, Services et ConfigMaps sont légitimes.
 
 **Énoncé** :

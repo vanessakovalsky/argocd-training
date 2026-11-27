@@ -25,7 +25,7 @@ Versions relevées le 08/11/2026 sur les dépôts officiels ; source unique : `s
 |---|---|---|
 | `kind` | v0.33.0 | Cluster local |
 | `kubectl` | v1.36.6 | Administration Kubernetes |
-| `argocd` | v3.6.1 | CLI ArgoCD |
+| `argocd` | v3.6.3 | CLI ArgoCD |
 | `helm` | v4.3.1 | Rendu local de charts (M09) |
 | `kubectl-argo-rollouts` | v1.10.2 | Bleu-vert et canari (M08) |
 | `kubeseal` | 0.41.2 | Secrets scellés (M11) |
@@ -53,7 +53,7 @@ Le script vérifie l'empreinte SHA-256 de chaque fichier téléchargé (fichiers
 
 ### Installation manuelle (exemple : CLI ArgoCD)
 ```bash
-V=v3.6.1
+V=v3.6.3
 curl -sSLO https://github.com/argoproj/argo-cd/releases/download/$V/argocd-linux-amd64
 curl -sSLO https://github.com/argoproj/argo-cd/releases/download/$V/cli_checksums.txt
 grep ' argocd-linux-amd64$' cli_checksums.txt | sha256sum -c
@@ -102,7 +102,7 @@ Labs testés sur Linux avec Docker. macOS, Windows et Podman : procédures issue
 
 | Système | Adaptation |
 |---|---|
-| macOS (Apple Silicon) | Docker Desktop ; binaires `darwin-arm64` des mêmes versions, ou `brew install kind kubernetes-cli argocd helm kubeseal argoproj/tap/kubectl-argo-rollouts` (Homebrew le 08/11/2026 : kind 0.33.0, argocd 3.6.1, helm 4.3.1, kubeseal 0.41.2 ; kubectl 1.37.2, compatible à ± 1 version mineure avec le nœud 1.36) |
+| macOS (Apple Silicon) | Docker Desktop ; binaires `darwin-arm64` des mêmes versions, ou `brew install kind kubernetes-cli argocd helm kubeseal argoproj/tap/kubectl-argo-rollouts` (Homebrew le 08/11/2026 : kind 0.33.0, argocd 3.6.1 — 3.6.3 le 27/11/2026 —, helm 4.3.1, kubeseal 0.41.2 ; kubectl 1.37.2, compatible à ± 1 version mineure avec le nœud 1.36) |
 | Windows | WSL 2 (Ubuntu) + Docker Desktop avec intégration WSL activée pour la distribution ; procédure Linux dans WSL |
 | Podman | Support expérimental de kind (Podman 3.0 ou plus, cgroup v2, mode rootless avec réglages systemd) : `export KIND_EXPERIMENTAL_PROVIDER=podman` avant `kind create cluster` ; images par `podman save` + `kind load image-archive` |
 

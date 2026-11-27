@@ -1,14 +1,14 @@
 # Module 01 — Exercices
 
 ## Lab 01.0 ⭐ — Installer la CLI ArgoCD (guidé)
-**Durée** : 5 min · **Objectif** : disposer de la CLI `argocd` v3.6.1, d'origine vérifiée
+**Durée** : 5 min · **Objectif** : disposer de la CLI `argocd` v3.6.3, d'origine vérifiée
 **Contexte** : la CLI sera l'outil principal des équipes d'*Hexa Mobilité* (et de la CI au M10).
 **Prérequis** : accès Internet ; CLI déjà présente si le poste a été préparé selon `setup-environnement.md` (passer alors à l'étape 3)
 
 ### Étapes
-1. Télécharger le binaire et la liste des empreintes de la version v3.6.1 (Linux, processeur x86-64).
+1. Télécharger le binaire et la liste des empreintes de la version v3.6.3 (Linux, processeur x86-64).
    ```bash
-   V=v3.6.1
+   V=v3.6.3
    curl -sSLO https://github.com/argoproj/argo-cd/releases/download/$V/argocd-linux-amd64
    curl -sSLO https://github.com/argoproj/argo-cd/releases/download/$V/cli_checksums.txt
    ```
@@ -28,12 +28,12 @@
    ```
    Résultat attendu (première ligne) :
    ```
-   argocd: v3.6.1+94037c4
+   argocd: v3.6.3+b4accc4
    ```
 
 ### Critères de réussite
 - [ ] Empreinte vérifiée (`OK`)
-- [ ] `argocd version --client --short` affiche `v3.6.1`
+- [ ] `argocd version --client --short` affiche `v3.6.3`
 - [ ] Sous-commandes principales repérées : `login`, `app`, `proj`, `repo`, `cluster`, `account`
 
 ---
@@ -93,11 +93,11 @@
 ---
 
 ## Défi 01.3 ⭐⭐⭐ — Lire le manifeste d'installation (autonome)
-**Durée** : 10 min · **Objectif** : relier l'architecture théorique au manifeste officiel v3.6.1
+**Durée** : 10 min · **Objectif** : relier l'architecture théorique au manifeste officiel v3.6.3
 **Contexte** : avant l'installation (M02), l'équipe sécurité d'*Hexa Mobilité* demande ce qui sera créé dans le cluster et avec quels droits.
 
 **Énoncé** :
-- Télécharger le manifeste officiel `https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.1/manifests/install.yaml` (aucun cluster nécessaire).
+- Télécharger le manifeste officiel `https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml` (aucun cluster nécessaire).
 - Lister, à l'aide d'outils en ligne de commande (`grep`, `awk`), les types d'objets créés et leur nombre.
 - Identifier les CRD installées, les Deployments / StatefulSets, et le composant qui dispose de droits complets (`*`) sur TOUT le cluster.
 - Rédiger en 3 lignes la réponse à l'équipe sécurité : quel risque, quelle justification, quelle mesure possible.

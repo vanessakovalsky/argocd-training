@@ -1,6 +1,6 @@
 # Module 03 — Corrections
 
-Script d'état final du module (testé sur v3.6.1) :
+Script d'état final du module (testé sur v3.6.1, puis v3.6.3 le 27/11/2026) :
 ```bash
 GITLAB_USER=<GITLAB_USER> GITLAB_DEPLOY_USER=<GITLAB_DEPLOY_USER> \
 GITLAB_DEPLOY_TOKEN=<GITLAB_DEPLOY_TOKEN> ARGOCD_ADMIN_PASSWORD='<ADMIN_PASSWORD>' \

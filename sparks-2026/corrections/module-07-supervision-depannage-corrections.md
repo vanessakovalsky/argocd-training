@@ -1,6 +1,6 @@
 # Module 07 — Corrections
 
-Script d'état final du module (testé sur v3.6.1) — mêmes variables que le M04 :
+Script d'état final du module (testé sur v3.6.1, puis v3.6.3 le 27/11/2026) — mêmes variables que le M04 :
 ```bash
 FLOTTE_PUSH_URL=https://oauth2:<TOKEN>@gitlab.com/<GITLAB_USER>/flotte-config.git \
 FLOTTE_REPO_URL=https://gitlab.com/<GITLAB_USER>/flotte-config.git \
@@ -37,7 +37,7 @@ Commandes de l'énoncé. Extrait de `argocd app logs` (testé) :
 | Cause | Tag d'image inexistant | Faute de frappe : champ inconnu ignoré, champ requis absent | Chemin de sonde inexistant |
 | Correction | `git revert` | `terminate-op` puis `git revert` | `git revert` |
 
-Tous ces résultats ont été observés sur le banc de test (v3.6.1, `progressDeadlineSeconds: 60`).
+Tous ces résultats ont été observés sur le banc de test (v3.6.1, puis v3.6.3 le 27/11/2026, `progressDeadlineSeconds: 60`). Mesuré en v3.6.3 : `Degraded` environ 80 s après le push (A, C) ; après `git revert` seul, retour `Synced` / `Healthy` en 7 min environ (A : 419 s, C : 412 s), le temps que l'opération en échec épuise ses nouvelles tentatives ; `argocd app terminate-op flotte-web-dev` avant le revert → retour immédiat (constaté en B).
 
 Différence A / B : en A, l'API Kubernetes accepte le manifeste (synchronisation réussie, `Synced`), la panne survient à l'exécution ; en B, l'API refuse le manifeste (synchronisation en échec, `OutOfSync`), rien n'est modifié dans le cluster.
 
@@ -173,7 +173,7 @@ groups:
 | Pod Prometheus `OOMKilled` | Poste sous-dimensionné | Supprimer après le défi (`kubectl delete -f labs/m07/prometheus-minimal.yaml`) |
 
 ## Défi 07.6 ⭐⭐⭐ — Santé d'une ressource personnalisée en Lua
-Testé sur un cluster kind séparé (ArgoCD 3.6.1, Kubernetes 1.36).
+Testé sur un cluster kind séparé (ArgoCD 3.6.1, Kubernetes 1.36), puis le 27/11/2026 sur le cluster de formation (ArgoCD 3.6.3) : mêmes résultats, `EnAttente` → `Suspended` constaté.
 
 ### Solution
 CRD (`livraison-crd.yaml`, appliquée par `kubectl apply`, hors Application) :
@@ -269,14 +269,14 @@ Mesures (santé de l'Application) : aucun statut → `Progressing` ; `EnCours` �
 | `Livraison` refusée par le projet | Type absent de `namespaceResourceWhitelist` (si liste restrictive) | Ajouter `{group: hexa-mobilite.io, kind: Livraison}` |
 
 ## Défi 07.7 ⭐⭐⭐ — Quand ArgoCD lui-même tombe en panne
-Testé sur un cluster kind séparé (ArgoCD 3.6.1, installation non HA).
+Testé sur un cluster kind séparé (ArgoCD 3.6.1, installation non HA), puis le 27/11/2026 sur le cluster de formation (ArgoCD 3.6.3) : mêmes symptômes et messages ; opération en attente exécutée 6 s après la relance du contrôleur.
 
 ### Solution
 | Composant arrêté | Symptôme visible | Preuve | Applications déjà déployées |
 |---|---|---|---|
 | `argocd-repo-server` | `Sync Status: Unknown`, condition `ComparisonError` | `Failed to load target state: failed to generate manifest for source 1 of 1: rpc error: code = Unavailable desc = connection error: ... dial tcp <IP>:8081: i/o timeout` | Intactes ; aucun nouveau rendu, donc aucun déploiement |
 | `argocd-application-controller` | Statut figé `Synced` sur l'ancienne révision, `reconciledAt` ancien ; `argocd app get --refresh` et `argocd app sync` bloqués | Champ `.operation` de l'Application renseigné mais jamais traité | Intactes ; ni synchronisation, ni self-heal, ni détection de dérive |
-| `argocd-redis` | API et CLI fonctionnelles (`app list`, `app get`) | Contrôleur : `redis: connection pool: failed to dial after 5 attempts: dial tcp <IP>:6379: i/o timeout` | Intactes ; performances dégradées (cache absent) |
+| `argocd-redis` | API et CLI fonctionnelles (`app list` immédiat ; `app get` répond après environ 100 s en v3.6.3, mesuré) | Contrôleur : `redis: connection pool: failed to dial after 5 attempts: dial tcp <IP>:6379: i/o timeout` | Intactes ; performances dégradées (cache absent) |
 
 Mesures :
 - Repo-server relancé + `--hard-refresh` → `Synced`, condition disparue.

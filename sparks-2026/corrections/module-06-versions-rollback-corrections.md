@@ -1,6 +1,6 @@
 # Module 06 — Corrections
 
-Script d'état final du module (testé sur v3.6.1) — mêmes variables que le M04 :
+Script d'état final du module (testé sur v3.6.1, puis v3.6.3 le 27/11/2026) — mêmes variables que le M04 :
 ```bash
 FLOTTE_PUSH_URL=https://oauth2:<TOKEN>@gitlab.com/<GITLAB_USER>/flotte-config.git \
 FLOTTE_REPO_URL=https://gitlab.com/<GITLAB_USER>/flotte-config.git \
@@ -129,7 +129,7 @@ kubectl patch app flotte-web-dev -n argocd --type merge -p '{"spec":{"revisionHi
 Constat (testé) : l'historique n'est tronqué qu'à la synchronisation suivante (nouvelle entrée), pas immédiatement. En production : `revisionHistoryLimit` dans le fichier `argocd/flotte-web-dev.yaml`.
 
 ### Pourquoi
-- Par défaut (rétrocompatibilité), un rollback est contrôlé par la permission `sync` (code source v3.6.1 : `rbac.ActionSync` si l'option est désactivée).
+- Par défaut (rétrocompatibilité), un rollback est contrôlé par la permission `sync` (code source v3.6.1 et v3.6.3, `server/application/application.go` l. 2291-2293 : `rbac.ActionSync` si l'option est désactivée).
 - Option activée : contrôle de l'action `rollback`, que `role:dev` n'accorde pas.
 - Rôle dédié possible pour des devs seniors : `p, role:ops-release, applications, rollback, flotte/*, allow`.
 

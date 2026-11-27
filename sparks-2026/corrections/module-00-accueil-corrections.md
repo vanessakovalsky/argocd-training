@@ -68,7 +68,7 @@ docker images | grep -E 'argocd|dex|redis|podinfo'
 ```
 Sortie attendue (versions au 08/11/2026) :
 ```
-quay.io/argoproj/argocd                  v3.6.1         <IMAGE_ID>
+quay.io/argoproj/argocd                  v3.6.3         <IMAGE_ID>
 ghcr.io/dexidp/dex                       v2.46.0        <IMAGE_ID>
 public.ecr.aws/docker/library/redis      8.10.1-alpine  <IMAGE_ID>
 ghcr.io/stefanprodan/podinfo             6.17.0         <IMAGE_ID>
@@ -85,7 +85,7 @@ Les colonnes ID, date et taille varient (`<IMAGE_ID>` et colonnes suivantes omis
   ```
   Sortie attendue :
   ```
-  quay.io/argoproj/argocd   v3.6.1   <IMAGE_ID>   <TAILLE>
+  quay.io/argoproj/argocd   v3.6.3   <IMAGE_ID>   <TAILLE>
   ```
 
 ### Pourquoi

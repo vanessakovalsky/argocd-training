@@ -127,7 +127,7 @@ Configuration côté GitLab (ArgoCD joignable) : `flotte-config` → *Settings* 
 verify-deploy:
   stage: verify
   image:
-    name: quay.io/argoproj/argocd:v3.6.1
+    name: quay.io/argoproj/argocd:v3.6.3
     entrypoint: [""]                   # shell du runner, pas le point d'entrée de l'image
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

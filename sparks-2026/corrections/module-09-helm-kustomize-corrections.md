@@ -1,6 +1,6 @@
 # Module 09 — Corrections
 
-Script d'état final du module (testé sur v3.6.1) — mêmes variables que le M04 :
+Script d'état final du module (testé sur v3.6.1, puis v3.6.3 le 27/11/2026) — mêmes variables que le M04 :
 ```bash
 FLOTTE_PUSH_URL=https://oauth2:<TOKEN>@gitlab.com/<GITLAB_USER>/flotte-config.git \
 FLOTTE_REPO_URL=https://gitlab.com/<GITLAB_USER>/flotte-config.git \

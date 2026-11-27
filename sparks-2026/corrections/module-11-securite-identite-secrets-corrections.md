@@ -1,6 +1,6 @@
 # Module 11 — Corrections
 
-Script d'état final du module (testé sur v3.6.1 + Sealed Secrets v0.41.2) — mêmes variables que le M04, CLI `kubeseal` requise :
+Script d'état final du module (testé sur v3.6.1 + Sealed Secrets v0.41.2, puis v3.6.3 le 27/11/2026) — mêmes variables que le M04, CLI `kubeseal` requise :
 ```bash
 FLOTTE_PUSH_URL=https://oauth2:<TOKEN>@gitlab.com/<GITLAB_USER>/flotte-config.git \
 FLOTTE_REPO_URL=https://gitlab.com/<GITLAB_USER>/flotte-config.git \

@@ -2,9 +2,9 @@
 
 ## Lab 01.0 ⭐ — Installer la CLI ArgoCD
 ### Solution
-Commandes de l'énoncé (testées le 08/11/2026 : empreinte `OK`, `argocd: v3.6.1+94037c4`). Autres systèmes :
+Commandes de l'énoncé (testées le 27/11/2026 : empreinte `OK` — `Réussi` en français —, `argocd: v3.6.3+b4accc4`). Autres systèmes :
 - macOS / Linux avec Homebrew : `brew install argocd` (version du dépôt Homebrew, à vérifier avec `argocd version --client`).
-- Windows : binaire `argocd-windows-amd64.exe` de la page de la version v3.6.1, renommé `argocd.exe` et placé dans un dossier du `PATH`.
+- Windows : binaire `argocd-windows-amd64.exe` de la page de la version v3.6.3, renommé `argocd.exe` et placé dans un dossier du `PATH`.
 - Processeur ARM : binaire `argocd-linux-arm64` ou `argocd-darwin-arm64`.
 
 ### Pourquoi
@@ -78,7 +78,7 @@ Composant sans accès à l'API Kubernetes : `argocd-repo-server` (lit Git, rend 
 ### Solution
 ```bash
 curl -fsSLo install.yaml \
-  https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.1/manifests/install.yaml
+  https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
 grep -E '^kind:' install.yaml | sort | uniq -c
 ```
 Sortie attendue :
@@ -146,7 +146,7 @@ Réponse type à l'équipe sécurité :
 | Symptôme | Cause | Déblocage |
 |---|---|---|
 | Comptage faux de `kind: Deployment` | `grep kind` sans ancrage `^` (lignes imbriquées comptées) | Utiliser `^kind:` |
-| `curl: (22) The requested URL returned error: 404` | Faute dans le tag (`3.6.1` sans `v`) | Les tags ArgoCD commencent par `v` |
+| `curl: (22) The requested URL returned error: 404` | Faute dans le tag (`3.6.3` sans `v`) | Les tags ArgoCD commencent par `v` |
 | Aucune sortie avec `awk` | Fins de ligne Windows (`\r`) après copier-coller | `sed -i 's/\r$//' install.yaml` |
 
 ## Bonus
